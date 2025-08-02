@@ -1,0 +1,43 @@
+{
+  "project": {
+    "name": "Soldering & Desoldering Station Webpage",
+    "description": "A single-page static educational website that explains the working, features, procedures, and safety guidelines for a soldering and desoldering station.",
+    "version": "1.0.0",
+    "author": {
+      "name": "Akash Gupta",
+      "github": "https://github.com/saysky2",
+      "linkedin": "https://www.linkedin.com/in/saysky2"
+    },
+    "contributors": [],
+    "files": [
+      "index.html",
+      "README.md",
+      "project.json",
+      "images/soldering_station.jpg",
+      "images/desoldering_gun.jpg",
+      "images/safety_equipment.jpg",
+      "images/procedure_soldering.jpg",
+      "images/procedure_desoldering.jpg",
+      "images/maintenance_tools.jpg"
+    ],
+    "features": [
+      "Educational soldering & desoldering guide",
+      "Hardware overview and key components",
+      "Safety instructions and best practices",
+      "Step-by-step operating procedures",
+      "Maintenance and FAQs section"
+    ],
+    "technologies": [
+      "HTML5",
+      "CSS3"
+    ],
+    "hosting": {
+      "recommended": [
+        "GitHub Pages",
+        "Netlify",
+        "Vercel"
+      ]
+    },
+    "license": "MIT"
+  }
+}

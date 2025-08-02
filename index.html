@@ -1,11 +1,477 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soldering-DeSoldering Station</title>
+  <link rel="icon" type="image/png" href="Khwaja_Moinuddin_Chishti_Language_University_logo.png" />
+  <style>
+    :root {
+      --bg-color: #f5f7fa;
+      --text-color: #333;
+      --header-bg: #283593;
+      --main-bg: #ffffff;
+      --border-color: #ddd;
+      --hover-bg: #f0f4ff;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #1a1a1a;
+      --text-color: #e0e0e0;
+      --header-bg: #1e1e2e;
+      --main-bg: #2d2d2d;
+      --border-color: #444;
+      --hover-bg: #3a3a3a;
+      --shadow: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg-color);
+      margin: 0;
+      padding: 0;
+      color: var(--text-color);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .theme-toggle, .lang-select {
+      background: var(--main-bg);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover, .lang-select:hover {
+      background: var(--hover-bg);
+    }
+
+    header {
+      background-color: var(--header-bg);
+      color: white;
+      padding: 20px 20px 20px 100px;
+      text-align: center;
+      position: relative;
+      animation: slideInDown 1s ease;
+    }
+
+    header img.logo {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      height: 80px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 2em;
+      background-color: var(--main-bg);
+      animation: fadeIn 1.5s ease-in;
+      border-radius: 10px;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px var(--shadow);
+    }
+
+    .image-animated {
+      display: block;
+      max-width: 90%;
+      margin: 30px auto;
+      border-radius: 10px;
+      border: 4px solid var(--border-color);
+      box-shadow: 0 4px 12px var(--shadow);
+      animation: fadeInImage 2s ease-in-out;
+    }
+
+    h2 {
+      color: #1a237e;
+      margin-top: 40px;
+    }
+
+    [data-theme="dark"] h2 {
+      color: #7986cb;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 10px 0;
+      transition: background-color 0.3s ease;
+    }
+
+    li:hover {
+      background-color: var(--hover-bg);
+      padding-left: 5px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: var(--header-bg);
+      color: white;
+      margin-top: 40px;
+    }
+
+    footer a {
+      color: #7986cb;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .lang-hidden {
+      display: none;
+    }
+
+    @keyframes fadeInImage {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      
+      const button = document.querySelector('.theme-toggle');
+      button.textContent = newTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function changeLanguage(lang) {
+      // Hide all language elements
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        el.classList.add('lang-hidden');
+      });
+      
+      // Show selected language elements
+      document.querySelectorAll(`[data-lang="${lang}"]`).forEach(el => {
+        el.classList.remove('lang-hidden');
+      });
+      
+      // Update document language
+      document.documentElement.lang = lang;
+      localStorage.setItem('language', lang);
+    }
+
+    // Initialize theme and language on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedLang = localStorage.getItem('language') || 'en';
+      
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      const themeButton = document.querySelector('.theme-toggle');
+      themeButton.textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      
+      changeLanguage(savedLang);
+      document.querySelector('.lang-select').value = savedLang;
+    });
+  </script>
 </head>
 <body>
-    <h1>Soldering-DeSoldering</h1>
+
+<div class="controls">
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark</button>
+  <select class="lang-select" onchange="changeLanguage(this.value)">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+    <option value="ur">اردو</option>
+  </select>
+</div>
+
+<header>
+  <p data-lang="en">Khwaja Moinuddin Chishti Language University</p>
+  <p data-lang="hi" class="lang-hidden">ख्वाजा मोइनुद्दीन चिश्ती भाषा विश्वविद्यालय</p>
+  <p data-lang="ur" class="lang-hidden">خواجہ معین الدین چشتی لینگویج یونیورسٹی</p>
+  <img src="Khwaja_Moinuddin_Chishti_Language_University_logo.png" alt="University Logo" class="logo">
+  <h1 data-lang="en">Soldering-DeSoldering Station</h1>
+<h1 data-lang="hi" class="lang-hidden">सोल्डरिंग-डीसोल्डरिंग स्टेशन</h1>
+<h1 data-lang="ur" class="lang-hidden">سولڈرنگ-ڈی سولڈرنگ اسٹیشن</h1>
+
+</header>
+
+<main>
+  <img src="Soldering-DeSoldering.jpg" alt="Soldering-DeSoldering Station Demo" class="image-animated">
+
+
+  <section>
+    <h2 data-lang="en">What Is a Station?</h2>
+<h2 data-lang="hi" class="lang-hidden">स्टेशन क्या है?</h2>
+<h2 data-lang="ur" class="lang-hidden">اسٹیشن کیا ہے؟</h2>
+
+    
+    <p data-lang="en">
+  A soldering &amp; desoldering station is a bench‑top unit that combines:
+  <strong>temperature‑controlled iron</strong> and, for desoldering,
+  an iron plus vacuum/air extraction system. These stations
+  provide stable heat output, precise temperature control, and
+  often accessories such as stand, tip cleaner, fume extractor.
+</p>
+<p data-lang="en">
+  It is used both for assembling electronic components and
+  removing solder &amp; boards, commonly in labs, repair shops,
+  or electronics workshops.
+</p>
+
+<p data-lang="hi" class="lang-hidden">
+  एक सोल्डरिंग और डीसोल्डरिंग स्टेशन एक बेंच-टॉप यूनिट होता है जिसमें:
+  <strong>तापमान-नियंत्रित आयरन</strong> और डीसोल्डरिंग के लिए
+  आयरन के साथ वैक्यूम/एयर एक्सट्रैक्शन सिस्टम शामिल होता है। ये स्टेशन
+  स्थिर गर्मी उत्पादन, सटीक तापमान नियंत्रण और अक्सर स्टैंड, टिप क्लीनर,
+  फ्यूम एक्सट्रैक्टर जैसे एक्सेसरीज़ प्रदान करते हैं।
+</p>
+<p data-lang="hi" class="lang-hidden">
+  इसका उपयोग इलेक्ट्रॉनिक घटकों को जोड़ने और
+  सोल्डर एवं बोर्ड्स को हटाने दोनों के लिए किया जाता है,
+  जो सामान्यतः प्रयोगशालाओं, रिपेयर शॉप्स, या इलेक्ट्रॉनिक्स कार्यशालाओं में होता है।
+</p>
+
+<p data-lang="ur" class="lang-hidden">
+  سولڈرنگ اور ڈی سولڈرنگ اسٹیشن ایک بینچ ٹاپ یونٹ ہوتا ہے جو کہ:
+  <strong>درجہ حرارت کنٹرول آئرن</strong> اور ڈی سولڈرنگ کے لیے
+  ایک آئرن کے ساتھ ویکیوم/ہوا نکالنے کا نظام شامل کرتا ہے۔ یہ اسٹیشنز
+  مستحکم حرارت کی فراہمی، درست درجہ حرارت کنٹرول، اور اکثر اسٹینڈ، ٹپ کلینر،
+  اور فوم ایکسٹریکٹر جیسے لوازمات فراہم کرتے ہیں۔
+</p>
+<p data-lang="ur" class="lang-hidden">
+  اسے الیکٹرانک اجزاء کو جوڑنے اور
+  سولڈر اور بورڈز کو ہٹانے دونوں کے لیے استعمال کیا جاتا ہے،
+  جو عام طور پر لیبارٹریز، مرمت کی دکانوں، یا الیکٹرانکس ورکشاپس میں کیا جاتا ہے۔
+</p>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Key Components & Features</h2>
+<h2 data-lang="hi" class="lang-hidden">मुख्य घटक और विशेषताएँ</h2>
+<h2 data-lang="ur" class="lang-hidden">اہم اجزاء اور خصوصیات</h2>
+    <ul data-lang="en">
+  <li><strong>Temperature Control Unit</strong>: allows digital PID control, temperature lock, standby modes.</li>
+  <li><strong>Soldering Iron</strong>: usually 20–60 W, interchangeable ESD‑safe tips, fast heating.</li>
+  <li><strong>Desoldering Gun or Tweezers</strong>: heats solder, applies suction to remove molten solder.</li>
+  <li><strong>Hot Air/Gas Tool</strong>: used for reworking SMD components via hot air heating.</li>
+  <li><strong>Solder Tip Cleaner</strong>: sponge or brass wool to maintain tip cleanliness.</li>
+  <li><strong>Fume Extractor</strong>: filters flux fumes and prevents inhalation exposure.</li>
+</ul>
+
+<ul data-lang="hi" class="lang-hidden">
+  <li><strong>तापमान नियंत्रण इकाई</strong>: डिजिटल PID नियंत्रण, तापमान लॉक, स्टैंडबाय मोड की अनुमति देती है।</li>
+  <li><strong>सोल्डरिंग आयरन</strong>: आमतौर पर 20–60 W, अदलने योग्य ESD-सुरक्षित टिप्स, तेज़ गर्मी।</li>
+  <li><strong>डीसोल्डरिंग गन या चिमटी</strong>: सोल्डर को गर्म करती है, पिघले हुए सोल्डर को हटाने के लिए सक्शन लागू करती है।</li>
+  <li><strong>हॉट एयर/गैस टूल</strong>: SMD घटकों को गर्म हवा से रीवर्क करने के लिए उपयोग किया जाता है।</li>
+  <li><strong>सोल्डर टिप क्लीनर</strong>: टिप को साफ रखने के लिए स्पंज या ब्रास वूल।</li>
+  <li><strong>फ्यूम एक्सट्रैक्टर</strong>: फ्लक्स के धुएं को फ़िल्टर करता है और साँस द्वारा प्रवेश से बचाता है।</li>
+</ul>
+
+<ul data-lang="ur" class="lang-hidden">
+  <li><strong>درجہ حرارت کنٹرول یونٹ</strong>: ڈیجیٹل PID کنٹرول، درجہ حرارت لاک، اور اسٹینڈ بائی موڈز فراہم کرتا ہے۔</li>
+  <li><strong>سولڈرنگ آئرن</strong>: عام طور پر 20–60 W، تبدیل ہونے والے ESD محفوظ ٹِپس، تیز حرارت کے ساتھ۔</li>
+  <li><strong>ڈی سولڈرنگ گن یا ٹوئیزر</strong>: سولڈر کو گرم کرتی ہے اور پگھلے سولڈر کو ہٹانے کے لیے سکشن لگاتی ہے۔</li>
+  <li><strong>ہاٹ ایئر/گیس ٹول</strong>: SMD اجزاء کو گرم ہوا سے ری ورک کرنے کے لیے استعمال ہوتا ہے۔</li>
+  <li><strong>سولڈر ٹپ کلینر</strong>: ٹِپ کی صفائی برقرار رکھنے کے لیے اسفنج یا پیتل کی اون۔</li>
+  <li><strong>فیوم ایکسٹریکٹر</strong>: فلکس کے دھوئیں کو فلٹر کرتا ہے اور سانس سے داخل ہونے سے بچاتا ہے۔</li>
+</ul>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Safety Guidelines</h2>
+<ul data-lang="en">
+  <li>Always work in a well‑ventilated area or use a local fume extractor. Flux fumes are respiratory irritants.</li>
+  <li>Operate at recommended temperatures: lead‑free solder ≈ 450 °C, leaded solder ≈ 370 °C. Avoid overheating circuit boards.</li>
+  <li>Wear safety glasses and avoid contact of molten solder or flux with skin.</li>
+  <li>Ensure the station is grounded or ESD‑safe; inspect cord and iron before use to prevent shock.</li>
+  <li>Never leave a hot iron unattended—use the stand and switch off when idle. Heated tips can burn or ignite debris.</li>
+  <li>Wash hands thoroughly after soldering, especially when using lead-based solder.</li>
+</ul>
+
+<h2 data-lang="hi" class="lang-hidden">सुरक्षा दिशा-निर्देश</h2>
+<ul data-lang="hi" class="lang-hidden">
+  <li>हमेशा अच्छी तरह हवादार स्थान पर कार्य करें या फ्यूम एक्सट्रैक्टर का उपयोग करें। फ्लक्स के धुएं सांस संबंधी समस्याएं पैदा कर सकते हैं।</li>
+  <li>अनुशंसित तापमान पर कार्य करें: बिना सीसा सोल्डर ≈ 450°C, सीसा युक्त सोल्डर ≈ 370°C। सर्किट बोर्ड को ज़्यादा गर्म करने से बचें।</li>
+  <li>सुरक्षा चश्मा पहनें और पिघले हुए सोल्डर या फ्लक्स के संपर्क से बचें।</li>
+  <li>सुनिश्चित करें कि स्टेशन ग्राउंडेड या ESD-सुरक्षित है; उपयोग से पहले तार और आयरन की जांच करें ताकि झटके से बचा जा सके।</li>
+  <li>गर्म आयरन को कभी अकेला न छोड़ें—स्टैंड का उपयोग करें और निष्क्रिय होने पर बंद करें। गर्म टिप्स जलने या आग का कारण बन सकती हैं।</li>
+  <li>सोल्डरिंग के बाद अच्छी तरह से हाथ धोएं, विशेष रूप से जब सीसा-आधारित सोल्डर का उपयोग किया हो।</li>
+</ul>
+
+<h2 data-lang="ur" class="lang-hidden">حفاظتی ہدایات</h2>
+<ul data-lang="ur" class="lang-hidden">
+  <li>ہمیشہ ہوا دار جگہ پر کام کریں یا فیم ایکسٹریکٹر استعمال کریں۔ فلوکس کے دھوئیں سانس کے لیے مضر ہو سکتے ہیں۔</li>
+  <li>تجویز کردہ درجہ حرارت پر کام کریں: سیسے سے پاک سولڈر ≈ 450°C، سیسے والا سولڈر ≈ 370°C۔ سرکٹ بورڈ کو زیادہ گرم ہونے سے بچائیں۔</li>
+  <li>حفاظتی چشمہ پہنیں اور پگھلے ہوئے سولڈر یا فلوکس کے جلد سے رابطے سے پرہیز کریں۔</li>
+  <li>یقینی بنائیں کہ اسٹیشن گراؤنڈڈ یا ESD محفوظ ہے؛ استعمال سے پہلے تار اور آئرن کو چیک کریں تاکہ جھٹکوں سے بچا جا سکے۔</li>
+  <li>گرم آئرن کو کبھی اکیلا نہ چھوڑیں—اسٹینڈ استعمال کریں اور فارغ وقت میں بند کریں۔ گرم ٹِپس جلنے یا آگ کا سبب بن سکتی ہیں۔</li>
+  <li>سولڈرنگ کے بعد ہاتھ اچھی طرح دھوئیں، خاص طور پر اگر سیسے والا سولڈر استعمال کیا گیا ہو۔</li>
+</ul>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Operating Procedures</h2>
+    <h2 data-lang="hi" class="lang-hidden">संचालन प्रक्रियाएँ</h2>
+    <h2 data-lang="ur" class="lang-hidden">عملی طریقہ کار</h2>
+
+<h3 data-lang="en">Soldering</h3>
+<h3 data-lang="hi" class="lang-hidden">सोल्डरिंग</h3>
+<h3 data-lang="ur" class="lang-hidden">سولڈرنگ</h3>
+<img src="Soldering.webp" alt="soldering" class="image-animated">
+
+
+<ol data-lang="en">
+  <li>Pre-tin the iron tip and PCB pad with a small amount of solder.</li>
+  <li>Place the component lead in position and heat both lead and pad.</li>
+  <li>Feed solder until flow occurs, then remove iron and let joint solidify.</li>
+  <li>Use heat sink clips for thermally sensitive components.</li>
+  <li>Clean the tip immediately after each joint on sponge or brass wick.</li>
+</ol>
+<ol data-lang="hi" class="lang-hidden">
+  <li>थोड़ा सा सोल्डर लेकर आयरन की नोक और PCB पैड को पहले से टिन करें।</li>
+  <li>कंपोनेंट की लीड को स्थिति में रखें और लीड तथा पैड दोनों को गर्म करें।</li>
+  <li>सोल्डर डालें जब तक वह बहना शुरू न कर दे, फिर आयरन हटाएं और जॉइंट को जमने दें।</li>
+  <li>थर्मली संवेदनशील कंपोनेंट्स के लिए हीट सिंक क्लिप का उपयोग करें।</li>
+  <li>हर जॉइंट के बाद तुरंत टिप को स्पंज या ब्रास विक पर साफ करें।</li>
+</ol>
+<ol data-lang="ur" class="lang-hidden">
+  <li>تھوڑی مقدار میں سولڈر لگا کر آئرن کی نوک اور PCB پیڈ کو پہلے سے ٹِن کریں۔</li>
+  <li>کمپوننٹ لیڈ کو جگہ پر رکھیں اور لیڈ اور پیڈ دونوں کو گرم کریں۔</li>
+  <li>سولڈر شامل کریں جب تک کہ بہنا شروع نہ ہو جائے، پھر آئرن ہٹا دیں اور جوائنٹ کو سخت ہونے دیں۔</li>
+  <li>حرارت سے حساس پرزوں کے لیے ہیٹ سنک کلپ استعمال کریں۔</li>
+  <li>ہر جوائنٹ کے بعد فوراً نوک کو اسفنج یا پیتل کی وِک سے صاف کریں۔</li>
+</ol>
+
+
+<h3 data-lang="en">Desoldering</h3>
+<h3 data-lang="hi" class="lang-hidden">डी-सोल्डरिंग</h3>
+<h3 data-lang="ur" class="lang-hidden">ڈی سولڈرنگ</h3>
+
+<img src="desoldering.webp" alt="desoldering" class="image-animated">
+<ol data-lang="en">
+  <li>Set station temperature high enough to melt solder but avoid PCB damage.</li>
+  <li>Heat the joint; once molten, activate vacuum‑suction pump to remove solder.</li>
+  <li>For fine pitch or through-hole, use braid or wick under heated iron to wick away remaining solder.</li>
+  <li>Always clean the nozzle tip afterwards and empty the pump’s cavity.</li>
+</ol>
+
+
+
+
+
+
+
+<ol data-lang="hi" class="lang-hidden">
+  <li>सोल्डर को पिघलाने के लिए स्टेशन का तापमान पर्याप्त रखें लेकिन PCB को नुकसान से बचाएं।</li>
+  <li>जॉइंट को गर्म करें; जैसे ही सोल्डर पिघले, वैक्यूम-सक्शन पंप चालू करें ताकि सोल्डर हट सके।</li>
+  <li>फाइन पिच या थ्रू-होल के लिए, गरम आयरन के नीचे ब्रेड या विक रखें ताकि बचा हुआ सोल्डर हटाया जा सके।</li>
+  <li>हर बार नोजल टिप को साफ करें और पंप का कैविटी खाली करें।</li>
+</ol>
+
+
+
+
+
+
+
+<ol data-lang="ur" class="lang-hidden">
+  <li>ایسا درجہ حرارت سیٹ کریں جو سولڈر کو پگھلا دے لیکن PCB کو نقصان نہ پہنچے۔</li>
+  <li>جوائنٹ کو گرم کریں؛ جب پگھلے، تو ویکیوم سکشن پمپ کو چالو کریں تاکہ سولڈر نکالا جا سکے۔</li>
+  <li>باریک پچ یا تھرو-ہول کے لیے، گرم آئرن کے نیچے بریڈ یا وِک استعمال کریں تاکہ باقی ماندہ سولڈر کو جذب کیا جا سکے۔</li>
+  <li>ہر استعمال کے بعد نوزل کی نوک کو صاف کریں اور پمپ کی جگہ کو خالی کریں۔</li>
+</ol>
+
+  </section>
+
+<section>
+  <h2 data-lang="en">Maintenance & Pro Tips</h2>
+  <ul data-lang="en">
+    <li>Calibrate station periodically for consistent temperature accuracy.</li>
+    <li>Replace worn or oxidized tips; rust causes heat inefficiency.</li>
+    <li>Keep pump filters clean; clogging reduces suction strength.</li>
+    <li>Check station grounding and ESD compliance after any tip swap.</li>
+    <li>Store tools at idle temp or turn off; avoid prolonged tip heat stress.</li>
+  </ul>
+
+  <h2 data-lang="hi" class="lang-hidden">मेंटेनेंस और प्रो टिप्स</h2>
+  <ul data-lang="hi" class="lang-hidden">
+    <li>स्टेशन को समय-समय पर कैलिब्रेट करें ताकि तापमान की सटीकता बनी रहे।</li>
+    <li>घिसी हुई या जंग लगी टिप्स को बदलें; जंग से हीट की क्षमता घटती है।</li>
+    <li>पंप के फिल्टर्स को साफ रखें; जाम होने से सक्शन कम हो जाता है।</li>
+    <li>किसी भी टिप को बदलने के बाद ग्राउंडिंग और ESD जांचें।</li>
+    <li>उपकरणों को निष्क्रिय तापमान पर रखें या बंद करें; ज्यादा समय तक गर्म रखने से नुकसान होता है।</li>
+  </ul>
+
+  <h2 data-lang="ur" class="lang-hidden">مینٹیننس اور پرو ٹپس</h2>
+  <ul data-lang="ur" class="lang-hidden">
+    <li>درست درجہ حرارت کے لیے اسٹیشن کو وقتاً فوقتاً کیلبریٹ کریں۔</li>
+    <li>پُرانی یا زنگ آلود نوکوں کو تبدیل کریں؛ زنگ سے گرمی کی تاثیر کم ہوتی ہے۔</li>
+    <li>پمپ فلٹرز کو صاف رکھیں؛ بند ہونے سے سکشن میں کمی آتی ہے۔</li>
+    <li>کسی بھی نوک کی تبدیلی کے بعد گراؤنڈنگ اور ESD چیک کریں۔</li>
+    <li>اوزاروں کو فارغ درجہ حرارت پر رکھیں یا بند کریں؛ مسلسل گرمی سے نقصان ہو سکتا ہے۔</li>
+  </ul>
+</section>
+
+
+</main>
+
+<footer>
+  <p data-lang="en">
+    Developer: Akash Gupta | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="en">
+    Under the Supervision of <strong>Dr. Shan E Fatima</strong>, Assistant Professor, Department of CSE
+  </p>
+
+  <p data-lang="hi" class="lang-hidden">
+    डेवलपर: आकाश गुप्ता | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="hi" class="lang-hidden">
+    <strong>डॉ. शान ई. फातिमा</strong>, सहायक प्रोफेसर, कंप्यूटर साइंस एंड इंजीनियरिंग विभाग के पर्यवेक्षण में
+  </p>
+
+  <p data-lang="ur" class="lang-hidden">
+    ڈیولپر: آکاش گپتا | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="ur" class="lang-hidden">
+    <strong>ڈاکٹر شان ای فاطمہ</strong>، اسسٹنٹ پروفیسر، ڈیپارٹمنٹ آف سی ایس ای کی نگرانی میں
+  </p>
+</footer>
+
+
 </body>
 </html>
